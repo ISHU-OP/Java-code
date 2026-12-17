@@ -1,0 +1,86 @@
+import java.sql.*;
+class Bill { static int countBill = 1001;
+int billId;
+String customer;
+CustomerA customerDetails; cart cart;
+boolean couponStatus = false;
+
+Bill() {
+billId = countBill++; cart = new cart();
+}
+void preview() {
+System.out.println("\n------ BILL PREVIEW	");
+System.out.println("Bill ID: " + billId); System.out.println("Customer Name: " + customer);
+
+for (int i = 0; i < cart.count; i++) { System.out.println("\nProduct ID: " + cart.products[i].id);
+System.out.println("Product Name: " + cart.products[i].name); System.out.println("Price: " + cart.products[i].price); System.out.println("Quantity: " + cart.productQuantities[i]);
+
+double lineTotal =
+cart.products[i].price * cart.productQuantities[i];
+
+System.out.println("Line Total: " + lineTotal);
+}
+System.out.println("\nSubtotal: " + cart.subtotal()); System.out.println("Coupon Applied: " + couponStatus);
+}
+
+boolean saveBillAndItems(double discountedAmount) { String billQuery = "INSERT INTO bills " +
+"(customer_id, subtotal, discount_amount, coupon_applied, discounted_amount) " + "VALUES (?, ?, ?, ?, ?) RETURNING bill_id";
+ 
+String stockQuery = "UPDATE products SET stock = stock - ? " + "WHERE id = ? AND stock >= ?";
+
+String itemQuery = "INSERT INTO bill_items " + "(bill_id, product_id, quantity, unit_price, line_total) " + "VALUES (?, ?, ?, ?, ?)";
+
+try (Connection con = DBConnection.getConnection()) { if (con == null) {
+return false;
+}
+con.setAutoCommit(false); try {
+double subtotal = cart.subtotal();
+double discountAmount = subtotal - discountedAmount;
+
+try (PreparedStatement ps = con.prepareStatement(billQuery)) { ps.setInt(1, customerDetails.customerId);
+ps.setDouble(2, subtotal); ps.setDouble(3, discountAmount); ps.setBoolean(4, couponStatus); ps.setDouble(5, discountedAmount);
+
+try (ResultSet rs = ps.executeQuery()) { if (rs.next()) {
+billId = rs.getInt("bill_id");
+} else {
+throw new SQLException("Bill ID was not generated.");
+}
+}
+}
+
+try (PreparedStatement stockPs = con.prepareStatement(stockQuery); PreparedStatement itemPs = con.prepareStatement(itemQuery)) {
+
+for (int i = 0; i < cart.count; i++) {
+ 
+int quantity = cart.productQuantities[i]; product p = cart.products[i];
+
+stockPs.setInt(1, quantity); stockPs.setInt(2, p.id); stockPs.setInt(3, quantity);
+
+if (stockPs.executeUpdate() == 0) { throw new SQLException(
+"Insufficient stock for " + p.name);
+}
+
+itemPs.setInt(1, billId); itemPs.setInt(2, p.id); itemPs.setInt(3, quantity); itemPs.setDouble(4, p.price);
+itemPs.setDouble(5, p.price * quantity);
+
+itemPs.executeUpdate();
+}
+}
+
+con.commit();
+
+for (int i = 0; i < cart.count; i++) { cart.products[i].stock -= cart.productQuantities[i];
+}
+
+System.out.println("Bill and bill items saved successfully!"); System.out.println("Database Bill ID: " + billId);
+
+return true;
+
+} catch (SQLException e) { con.rollback();
+System.out.println("Bill saving failed: " + e.getMessage()); return false;
+}
+} catch (SQLException e) {
+ 
+System.out.println("Database error: " + e.getMessage()); return false;
+}
+}
