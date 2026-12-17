@@ -25,13 +25,3 @@ System.out.println("Error saving customer: " + e.getMessage()); return false;
 }
 }
 }
-5.	regularCustomer.java
-package practical;
-class regularCustomer extends CustomerA { regularCustomer(int customerId, String customerName) {
-super(customerId, customerName);
-}
-
-@Override
-double discountRate() { return 0.05;
-}
-}
