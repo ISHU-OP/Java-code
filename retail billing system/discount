@@ -1,0 +1,13 @@
+class discount {
+double apply(double amount, double rate) { double discountAmount = amount * rate;
+double finalAmount = amount - discountAmount;
+
+return finalAmount;
+}
+
+double apply(double amount, double rate, double couponrate) { double discountAmount = amount * rate;
+double amountAfterDiscount = amount - discountAmount; double couponDiscount = amountAfterDiscount * couponrate; double finalAmount = amountAfterDiscount - couponDiscount;
+
+return finalAmount;
+}
+}
