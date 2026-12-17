@@ -1,0 +1,11 @@
+class upipayment extends payment { @Override
+void calculateFee() { double fee = 0;
+totalAmount = paymentAmount + fee;
+}
+
+@Override
+public void generateReceipt() { System.out.println("\nUPI Payment Receipt");
+System.out.println("Payment Amount: " + paymentAmount); System.out.println("UPI Fee: 0");
+System.out.println("Final Amount: " + totalAmount); System.out.println("Payment: UPI (simulated successfully)");
+}
+}
