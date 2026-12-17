@@ -1,0 +1,11 @@
+package practical;
+class cashpayment extends payment { @Override
+void calculateFee() { double fee = 50;
+totalAmount = paymentAmount + fee;
+}
+
+@Override
+public void generateReceipt() { System.out.println("\nCash Payment Receipt");
+System.out.println("Payment Amount: " + paymentAmount); System.out.println("Cash Fee: 50"); System.out.println("Final Amount: " + totalAmount); System.out.println("Payment: Cash (collection pending)");
+}
+}
