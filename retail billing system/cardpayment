@@ -1,0 +1,11 @@
+class cardpayment extends payment { @Override
+void calculateFee() {
+ 
+double fee = paymentAmount * 0.02; totalAmount = paymentAmount + fee;
+}
+
+@Override
+public void generateReceipt() { System.out.println("\nCard Payment Receipt");
+System.out.println("Payment Amount: " + paymentAmount); System.out.println("Card Fee (2%): " + (totalAmount - paymentAmount)); System.out.println("Final Amount: " + totalAmount); System.out.println("Payment: Card (simulated successfully)");
+}
+}
