@@ -1,0 +1,36 @@
+import java.sql.*; import java.util.ArrayList;
+class product { int id;String name;double price;int stock; product(int id, String name, double price, int stock) {
+this.id = id; this.name = name; this.price = price; this.stock = stock;
+}
+
+static product[] loadProducts() { ArrayList<product> list = new ArrayList<>();
+String query = "SELECT id, name, price, stock FROM products ORDER BY id"; try (Connection con = DBConnection.getConnection()) {
+if (con == null) {
+return new product[0];
+}
+
+PreparedStatement ps = con.prepareStatement(query); ResultSet rs = ps.executeQuery();
+
+while (rs.next()) {
+product p = new product( rs.getInt("id"), rs.getString("name"), rs.getDouble("price"), rs.getInt("stock")
+);
+list.add(p);
+}
+ 
+rs.close();
+ps.close();
+
+} catch (SQLException e) {
+System.out.println("Error loading products: " + e.getMessage());
+}
+
+return list.toArray(new product[0]);
+}
+
+void stockdisplay() { System.out.println("Product ID: " + id); System.out.println("Product Name: " + name); System.out.println("Product Price: " + price); System.out.println("Product Stock: " + stock);
+}
+
+boolean checkStock(int quantity) {
+return quantity > 0 && quantity <= stock;
+}
+}
