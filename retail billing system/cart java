@@ -1,0 +1,82 @@
+import java.sql.*;
+class cart { product[] products = new product[3];int[] productQuantities = new int[3];int count = 0;
+boolean add(product p, int quantity) { if (!p.checkStock(quantity)) {
+System.out.println("Invalid quantity or insufficient stock"); return false;
+}
+
+for (int i = 0; i < count; i++) { if (products[i].id == p.id) {
+if (productQuantities[i] + quantity > p.stock) { System.out.println("Insufficient stock"); return false;
+}
+
+productQuantities[i] += quantity; return true;
+}
+}
+
+if (count == 3) { System.out.println("Cart is full"); return false;
+}
+
+products[count] = p; productQuantities[count] = quantity; count++;
+
+return true;
+}
+
+boolean remove(int id) {
+for (int i = 0; i < count; i++) { if (products[i].id == id) {
+ 
+for (int j = i; j < count - 1; j++) { products[j] = products[j + 1];
+productQuantities[j] = productQuantities[j + 1];
+}
+
+count--; products[count] = null;
+productQuantities[count] = 0;
+
+return true;
+}
+}
+
+System.out.println("Product not found in cart"); return false;
+}
+
+double subtotal() { double total = 0;
+
+for (int i = 0; i < count; i++) {
+total += products[i].price * productQuantities[i];
+}
+
+return total;
+}
+
+boolean stockUpdate() {
+try (Connection con = DBConnection.getConnection()) { if (con == null) {
+return false;
+}
+con.setAutoCommit(false); try {
+String query = "UPDATE products SET stock = stock - ? " + "WHERE id = ? AND stock >= ?";
+ 
+PreparedStatement ps = con.prepareStatement(query);
+
+for (int i = 0; i < count; i++) { ps.setInt(1, productQuantities[i]); ps.setInt(2, products[i].id); ps.setInt(3, productQuantities[i]);
+int rowsUpdated = ps.executeUpdate(); if (rowsUpdated == 0) {
+throw new SQLException(
+"Insufficient stock for " + products[i].name);
+}
+}
+
+con.commit();
+
+for (int i = 0; i < count; i++) { products[i].stock -= productQuantities[i];
+}
+
+ps.close();
+
+System.out.println("Database stock updated successfully!"); return true;
+
+} catch (SQLException e) { con.rollback();
+System.out.println("Stock update failed: " + e.getMessage()); return false;
+}
+
+} catch (SQLException e) {
+System.out.println("Database error: " + e.getMessage()); return false;
+}
+}
+}
