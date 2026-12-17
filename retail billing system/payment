@@ -1,0 +1,37 @@
+package practical; import java.sql.*;
+abstract class payment implements receipt {
+double paymentAmount; double totalAmount;
+
+abstract void calculateFee();
+
+boolean savePayment(int billId, String method) { String query = "INSERT INTO payments " +
+"(bill_id, payment_method, payment_amount, payment_fee, final_amount, payment_status)
+" +
+"VALUES (?, ?, ?, ?, ?, ?)";
+
+String status;
+
+if (this instanceof cashpayment) { status = "Pending";
+} else {
+status = "Successful";
+}
+
+try (Connection con = DBConnection.getConnection()) { if (con == null) {
+return false;
+}
+
+try (PreparedStatement ps = con.prepareStatement(query)) { ps.setInt(1, billId);
+ps.setString(2, method); ps.setDouble(3, paymentAmount);
+ps.setDouble(4, totalAmount - paymentAmount); ps.setDouble(5, totalAmount);
+ps.setString(6, status);
+ 
+ps.executeUpdate();
+
+System.out.println("Payment details saved successfully!"); return true;
+}
+
+} catch (SQLException e) {
+System.out.println("Error saving payment: " + e.getMessage()); return false;
+}
+}
+}
